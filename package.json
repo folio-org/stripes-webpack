@@ -10,7 +10,7 @@
     "test": "nyc --reporter=html --report-dir=artifacts/coverage --all mocha --opts ./test/mocha.opts './test/webpack/**/*.js'"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.15.0"
   },
   "dependencies": {
     "@cerner/duplicate-package-checker-webpack-plugin": "~2.1.0",
@@ -55,8 +55,8 @@
     "typescript": "^5.3.3",
     "util-ex": "^0.3.15",
     "validate-npm-package-name": "^6.0.2",
-    "webpack-dev-middleware": "^5.2.1",
-    "webpack-dev-server": "^5.2.3",
+    "webpack-dev-middleware": "^8.8.0",
+    "webpack-dev-server": "^6.3.0",
     "webpack-hot-middleware": "^2.25.1",
     "webpack-remove-empty-scripts": "^1.0.1",
     "webpack-virtual-modules": "^0.4.3"
@@ -68,11 +68,11 @@
     "nyc": "^17.1.0",
     "sinon": "^7.3.2",
     "sinon-chai": "^3.3.0",
-    "webpack": "^5.58.1"
+    "webpack": "^5.104.1"
   },
   "peerDependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "webpack": "^5.58.1"
+    "webpack": "^5.104.1"
   }
 }
