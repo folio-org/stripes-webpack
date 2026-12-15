@@ -52,7 +52,7 @@ function locateStripesModule(context, moduleName, ...segments) {
  * Returns a full path of package.json for a given module.
  */
 function locatePackageJsonPath(moduleName) {
-  const packageJsonPath = locateStripesModule(process.cwd(), moduleName, {}, 'package.json');
+  const packageJsonPath = locateStripesModule(process.cwd(), moduleName, 'package.json');
 
   // Also check package.json in the current cwd dir.
   // This handles a case when `stripes serve` is executed for a single ui module (within the module).
