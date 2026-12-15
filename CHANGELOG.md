@@ -15,6 +15,7 @@
 * *BREAKING* Bump the minimum node version to 22.12, where `require(esm)` is available. Refs STRWEB-127.
 * Supply `ES6` as the TS target. Refs STRWEB-166.
 * Update devDependencies; replace nyc with c8 for reporting. Refs STRWEB-168.
+* *BREAKING* Bump the minimum node version to 22.15 for `webpack-dev-server` compatibility. Refs STRWEB-169.
 
 ## [7.0.0](https://github.com/folio-org/stripes-webpack/tree/v7.0.0) (2026-04-15)
 [Full Changelog](https://github.com/folio-org/stripes-webpack/compare/v6.0.0...v7.0.0)
