@@ -13,8 +13,8 @@ const cli = require('./webpack.config.cli');
 const { addHostMFConfig } = require('./module-federation-config');
 
 const useBrowserMocha = () => {
-  if (tryResolve('mocha/mocha-es2018.js')) return 'mocha/mocha-es2018.js'; // mocha <= 10
-  if (tryResolve('mocha')) return path.resolve(__dirname, 'webpack/mocha-browser-shim.js'); // mocha >= 11
+  if (tryResolve('mocha/mocha-es2018.js', { paths: [process.cwd()] })) return 'mocha/mocha-es2018.js'; // mocha <= 10
+  if (tryResolve('mocha', { paths: [process.cwd()] })) return path.resolve(__dirname, 'webpack/mocha-browser-shim.js'); // mocha >= 11
   return 'mocha';
 };
 

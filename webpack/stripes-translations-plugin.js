@@ -40,7 +40,6 @@ module.exports = class StripesTranslationPlugin {
     // 'publicPath' is not present when running tests via karma-webpack
     // so when running in test mode use absolute 'path'.
     this.publicPath = process.env.NODE_ENV !== 'test' ? compiler.options.output.publicPath : `./absolute${compiler.options.output.path}`;
-    this.aliases = compiler.options.resolve.alias;
 
     // Limit the number of languages loaded by third-party libraries with the ContextReplacementPlugin
     if (this.languageFilter.length) {
@@ -134,7 +133,7 @@ module.exports = class StripesTranslationPlugin {
     for (const mod of Object.keys(this.modules)) {
       // translations from module dependencies may need to be located relative to their dependent (eg. in yarn workspaces)
       const locateContext = this.modules[mod].resolvedPath || this.context;
-      let modPackageJsonPath = modulePaths.locateStripesModule(locateContext, mod, this.aliases, 'package.json');
+      let modPackageJsonPath = modulePaths.locateStripesModule(locateContext, mod, 'package.json');
 
       // if this is a module-level build of a cloned module, the package.json will be in the current folder/context.
       if (!modPackageJsonPath && this.federate) {

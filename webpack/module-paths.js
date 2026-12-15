@@ -30,53 +30,20 @@ function generateStripesAlias(moduleName) {
   return alias;
 }
 
-// Common logic to locate a stripes module (pass 'package.json') or file within
-function locateStripesModule(context, moduleName, alias, ...segments) {
+// Common logic to locate a stripes module (pass 'package.json') or file within.
+// Uses standard node resolution from the requiring package's location, so
+// packages must be resolvable from `context` and must not block `package.json`
+// via their "exports" field.
+function locateStripesModule(context, moduleName, ...segments) {
   logger.log(`locating stripes module ${moduleName}...`);
-  let foundPath = false;
 
-  const tryPaths = [
-    {
-      // The place we normally expect to find this module
-      request: path.join(context, 'node_modules', moduleName, ...segments),
-    }, {
-      // The above resolution is overspecific and prevents some use cases eg. yarn workspaces
-      request: path.join(moduleName, ...segments),
-    }, {
-      // This better incorporates the context path but requires nodejs 9+
-      request: path.join(moduleName, ...segments),
-      options: { paths: [context] },
-    }, {
-      // Yarn workspaces fallback: Try node_modules of the parent directory
-      request: path.join(context, '..', 'node_modules', moduleName, ...segments),
-    },
-  ];
+  const request = path.join(moduleName, ...segments);
+  const foundPath = tryResolve(request, { paths: [context] });
 
-  // If we are looking for any stripes-* modules, we should also check within the framework's node_modules
-  if (moduleName.startsWith('@folio/stripes')) {
-    tryPaths.unshift({
-      request: path.join(context, 'node_modules', '@folio', 'stripes', 'node_modules', moduleName, ...segments),
-    }, {
-      // Yarn workspace fallback
-      request: path.join(context, '..', 'node_modules', '@folio', 'stripes', 'node_modules', moduleName, ...segments),
-    });
-  }
-
-  // When available, try for the alias first
-  if (alias && alias[moduleName]) {
-    tryPaths.unshift({
-      request: path.join(alias[moduleName], ...segments),
-    });
-  }
-
-  for (let i = 0; i < tryPaths.length; i += 1) {
-    foundPath = tryResolve(tryPaths[i].request, tryPaths[i].options);
-    if (foundPath) {
-      break;
-    }
-  }
   if (foundPath) {
     logger.log('found', foundPath);
+  } else {
+    logger.log(`unable to resolve ${request} from ${context}; is it installed, and does its "exports" field allow it?`);
   }
   return foundPath;
 }

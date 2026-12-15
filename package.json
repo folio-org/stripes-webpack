@@ -71,8 +71,16 @@
     "webpack": "^5.113.0"
   },
   "peerDependencies": {
+    "@folio/stripes": "*",
+    "@folio/stripes-components": "*",
+    "mocha": ">=10",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "webpack": "^5.104.1"
+  },
+  "peerDependenciesMeta": {
+    "mocha": {
+      "optional": true
+    }
   }
 }

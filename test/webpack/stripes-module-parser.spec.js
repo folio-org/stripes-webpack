@@ -5,9 +5,6 @@ const { StripesModuleParser, parseAllModules } = require('../../webpack/stripes-
 const moduleName = '@folio/users';
 const moduleConfig = {};
 const context = '/path/to/folio-testing-platform';
-const aliases = {
-  react: '/path/to/node_modules/react',
-};
 const enabledModules = {
   '@folio/users': {},
   '@folio/search': {},
@@ -64,7 +61,7 @@ describe('The stripes-module-parser', function () {
     it('throws StripesBuildError when package.json is missing', function () {
       this.sandbox.stub(modulePaths, 'locateStripesModule').returns(false);
       try {
-        this.sut = new StripesModuleParser(moduleName, moduleConfig, context, aliases);
+        this.sut = new StripesModuleParser(moduleName, moduleConfig, context);
         expect('never to be called').to.equal(true);
       } catch (err) {
         expect(err.message).to.match(/Unable to locate/);
@@ -78,7 +75,7 @@ describe('The stripes-module-parser', function () {
       this.packageJson = mockPackageJson('@folio/users');
       this.sandbox.stub(StripesModuleParser.prototype, 'loadModulePackageJson').callsFake(mockPackageJson);
       this.sandbox.stub(modulePaths, 'tryResolve').returns(true); // Mocks finding all the icon files
-      this.sut = new StripesModuleParser(moduleName, moduleConfig, context, aliases);
+      this.sut = new StripesModuleParser(moduleName, moduleConfig, context);
       this.sut.modulePath = '/path/to/module';
     });
 
@@ -234,12 +231,12 @@ describe('parseAllModules function', function () {
     });
 
     it('returns config and metadata collections', function () {
-      const result = this.sut(enabledModules, context, aliases);
+      const result = this.sut(enabledModules, context);
       expect(result).to.be.an('object').with.all.keys('config', 'metadata', 'stripesDeps', 'icons', 'warnings');
     });
 
     it('returns config grouped by stripes type', function () {
-      const result = this.sut(enabledModules, context, aliases);
+      const result = this.sut(enabledModules, context);
       expect(result.config).to.be.an('object').with.property('app').that.is.an('array');
       expect(result.config.app.length).to.equal(3);
       expect(result.config.app[0]).to.be.an('object').with.keys(
@@ -248,7 +245,7 @@ describe('parseAllModules function', function () {
     });
 
     it('returns metadata for each module', function () {
-      const result = this.sut(enabledModules, context, aliases);
+      const result = this.sut(enabledModules, context);
       expect(result.metadata).to.be.an('object').with.all.keys('users', 'search', 'developer');
       expect(result.warnings).to.be.an('array').with.lengthOf(0);
     });
@@ -256,7 +253,7 @@ describe('parseAllModules function', function () {
     it('returns warnings for each module', function () {
       modulePaths.tryResolve.restore();
       this.sandbox.stub(modulePaths, 'tryResolve').returns(false); // Mock missing files
-      const result = this.sut(enabledModules, context, aliases);
+      const result = this.sut(enabledModules, context);
       expect(result.warnings).to.be.an('array').with.lengthOf.at.least(1);
     });
   });
@@ -270,7 +267,7 @@ describe('parseAllModules function', function () {
     });
 
     it('actsAs settings and plugin produces the expected settings and plugin configs and no app config', function () {
-      const result = this.sut(enabledModules, context, aliases);
+      const result = this.sut(enabledModules, context);
       expect(result.config.app).to.be.an('array').with.lengthOf(0);
       expect(result.config.settings).to.be.an('array').with.lengthOf(3);
       expect(result.config.plugin).to.be.an('array').with.lengthOf(3);
@@ -279,7 +276,7 @@ describe('parseAllModules function', function () {
 });
 
 describe('integration', function () {
-  const result = parseAllModules({ '@folio/app1': {}, '@folio/app2': {} }, __dirname, aliases);
+  const result = parseAllModules({ '@folio/app1': {}, '@folio/app2': {} }, __dirname);
   it('sees the right number of apps', function () {
     expect(result.config.app).to.be.an('array').with.lengthOf(2);
   });

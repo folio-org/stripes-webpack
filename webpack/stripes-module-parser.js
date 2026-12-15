@@ -56,24 +56,23 @@ class StripesModuleParser {
    * @param {string} moduleName fully qualified NPM package name, e.g. @folio/users
    * @param {object} overrideConfig build-time params from stripes.config.js
    * @param {string} context base path for module resolution
-   * @param {*} aliases
    * @param {boolean} lazy w
    */
-  constructor(moduleName, overrideConfig, context, aliases, lazy) {
+  constructor(moduleName, overrideConfig, context, lazy) {
     logger.log(`initializing parser for ${moduleName}...`);
     this.moduleName = moduleName;
     this.modulePath = '';
     this.nameOnly = moduleName.replace(/.*\//, ''); // name without scope
     this.overrideConfig = overrideConfig;
-    this.packageJson = this.loadModulePackageJson(context, aliases);
+    this.packageJson = this.loadModulePackageJson(context);
     this.warnings = [];
     this.lazy = lazy;
   }
 
   // Loads a given module's package.json and errors when it fails
   // By using require, the JSON will already be parsed
-  loadModulePackageJson(context, aliases) {
-    const packageJsonFile = modulePaths.locateStripesModule(context, this.moduleName, aliases, 'package.json');
+  loadModulePackageJson(context) {
+    const packageJsonFile = modulePaths.locateStripesModule(context, this.moduleName, 'package.json');
     if (!packageJsonFile) {
       throw new StripesBuildError(`StripesModuleParser: Unable to locate ${this.moduleName}'s package.json. Most likely, ${this.moduleName} is listed in 'stripes.config.js' but was not installed because it is missing in 'package.json'.`);
     }
@@ -236,7 +235,7 @@ class StripesModuleParser {
 // The helper loops over a tenant's enabled modules and parses each module
 // The resulting config is grouped by actsAs[] values (app, settings, plugin, etc.)
 // The metadata is grouped by module name
-function parseAllModules(enabledModules, context, aliases, lazy = false) {
+function parseAllModules(enabledModules, context, lazy = false) {
   const allModuleConfigs = {
     app: [],
   };
@@ -246,7 +245,7 @@ function parseAllModules(enabledModules, context, aliases, lazy = false) {
   let warnings = [];
 
   _.forOwn(enabledModules, (overrideConfig, moduleName) => {
-    const moduleParser = new StripesModuleParser(moduleName, overrideConfig, context, aliases, lazy);
+    const moduleParser = new StripesModuleParser(moduleName, overrideConfig, context, lazy);
     const parsedModule = moduleParser.parseModule();
 
     // config
@@ -262,8 +261,8 @@ function parseAllModules(enabledModules, context, aliases, lazy = false) {
     if (Array.isArray(config.stripesDeps)) {
       config.stripesDeps.forEach(dep => {
         // locate dep relative to the module that depends on it
-        const depContext = modulePaths.locateStripesModule(context, config.module, aliases, 'package.json');
-        const packageJsonPath = modulePaths.locateStripesModule(depContext, dep, aliases, 'package.json');
+        const depContext = modulePaths.locateStripesModule(context, config.module, 'package.json');
+        const packageJsonPath = modulePaths.locateStripesModule(depContext, dep, 'package.json');
         if (!packageJsonPath) {
           throw new StripesBuildError(`StripesModuleParser: Unable to locate ${dep}'s package.json (dependency of ${config.module})`);
         }
