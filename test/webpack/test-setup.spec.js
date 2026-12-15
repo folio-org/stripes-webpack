@@ -3,7 +3,7 @@
 
 const sinon = require('sinon');
 const chai = require('chai');
-const sinonChai = require('sinon-chai');
+const sinonChai = require('sinon-chai').default;
 
 before(function () {
   chai.use(sinonChai);
